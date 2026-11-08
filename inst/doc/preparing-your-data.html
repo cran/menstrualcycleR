@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Tory Eisenlohr-Moul" />
+
+
+<title>Preparing Your Data for PACTS</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Preparing Your Data for PACTS</h1>
+<h4 class="author">Tory Eisenlohr-Moul</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#input-format" id="toc-input-format"><span class="toc-section-number">1</span> Input format</a></li>
+<li><a href="#one-row-per-person-per-day" id="toc-one-row-per-person-per-day"><span class="toc-section-number">2</span> One row per person per day</a></li>
+<li><a href="#menses-onset" id="toc-menses-onset"><span class="toc-section-number">3</span> Menses onset</a></li>
+<li><a href="#ovulation" id="toc-ovulation"><span class="toc-section-number">4</span> Ovulation</a></li>
+<li><a href="#from-a-period-tracker-export-to-the-pacts-table" id="toc-from-a-period-tracker-export-to-the-pacts-table"><span class="toc-section-number">5</span> From a period-tracker export to the
+PACTS table</a>
+<ul>
+<li><a href="#common-device-exports" id="toc-common-device-exports"><span class="toc-section-number">5.1</span> Common device exports</a></li>
+</ul></li>
+<li><a href="#checks-before-scaling" id="toc-checks-before-scaling"><span class="toc-section-number">6</span>
+Checks before scaling</a></li>
+<li><a href="#choosing-a-cycle-time-variable" id="toc-choosing-a-cycle-time-variable"><span class="toc-section-number">7</span> Choosing a cycle-time variable</a>
+<ul>
+<li><a href="#anchor" id="toc-anchor"><span class="toc-section-number">7.1</span> Anchor</a></li>
+<li><a href="#confirmed-or-imputed-ovulation" id="toc-confirmed-or-imputed-ovulation"><span class="toc-section-number">7.2</span> Confirmed or imputed
+ovulation</a></li>
+<li><a href="#sensitivity-to-imputed-ovulation" id="toc-sensitivity-to-imputed-ovulation"><span class="toc-section-number">7.3</span> Sensitivity to imputed
+ovulation</a></li>
+<li><a href="#extended-phase-rows" id="toc-extended-phase-rows"><span class="toc-section-number">7.4</span> Extended-phase rows</a></li>
+</ul></li>
+<li><a href="#when-your-data-is-awkward" id="toc-when-your-data-is-awkward"><span class="toc-section-number">8</span> When your data is awkward</a>
+<ul>
+<li><a href="#a-setting-recovers-rows-and-data-at-different-rates" id="toc-a-setting-recovers-rows-and-data-at-different-rates"><span class="toc-section-number">8.1</span> A setting recovers rows and data
+at different rates</a></li>
+<li><a href="#leading_ovulation_luteal_days-is-a-placement-not-a-cap" id="toc-leading_ovulation_luteal_days-is-a-placement-not-a-cap"><span class="toc-section-number">8.2</span>
+<code>leading_ovulation_luteal_days</code> is a placement, not a
+cap</a></li>
+<li><a href="#some-people-cannot-be-recovered-and-it-is-worth-knowing-which" id="toc-some-people-cannot-be-recovered-and-it-is-worth-knowing-which"><span class="toc-section-number">8.3</span> Some people cannot be recovered,
+and it is worth knowing which</a></li>
+<li><a href="#the-case-column-disappears-on-fabricated-rows-deliberately" id="toc-the-case-column-disappears-on-fabricated-rows-deliberately"><span class="toc-section-number">8.4</span> The <code>case</code> column
+disappears on fabricated rows, deliberately</a></li>
+</ul></li>
+<li><a href="#what-to-report" id="toc-what-to-report"><span class="toc-section-number">9</span> What to report</a></li>
+<li><a href="#references" id="toc-references"><span class="toc-section-number">10</span> References</a></li>
+</ul>
+</div>
+
+<p>This vignette covers getting data into the shape
+<code>pacts_scaling()</code> expects, and choosing which of its output
+variables to model. For what PACTS is and why continuous cycle time
+outperforms day counting, see
+<code>vignette(&quot;menstrualcycleR-overview&quot;)</code> or the <a href="https://menstrualcycler.clearlabresearch.com/pacts-explainer.html">visual
+explainer</a>.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(menstrualcycleR)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+<div id="input-format" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Input format</h1>
+<p><code>pacts_scaling()</code> takes one long-format table with four
+required columns.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Contents</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id</code></td>
+<td>Person identifier</td>
+<td>Any type. One person may contribute many cycles.</td>
+</tr>
+<tr class="even">
+<td><code>date</code></td>
+<td>Date of the observation</td>
+<td>Class <code>Date</code>, not character.</td>
+</tr>
+<tr class="odd">
+<td><code>menses</code></td>
+<td><code>1</code> on the first day of bleeding, <code>0</code>
+otherwise</td>
+<td>Not every bleeding day. See Section 3.</td>
+</tr>
+<tr class="even">
+<td><code>ovtoday</code></td>
+<td><code>1</code> on the estimated day of ovulation, <code>0</code>
+otherwise</td>
+<td>Required as a column even without an ovulation biomarker. See
+Section 4.</td>
+</tr>
+</tbody>
+</table>
+<p>Outcome columns sit alongside these. <code>pacts_scaling()</code>
+does not modify them; it appends 18 new columns, of which four are the
+cycle-time variables covered in Section 7.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">head</span>(cycledata, <span class="dv">4</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt;   id menses ovtoday symptom  daterated</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; 1  1      1       0       5 2024-01-20</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; 2  1      0       0       5 2024-01-21</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 3  1      0       0       3 2024-01-22</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 4  1      0       0       2 2024-01-24</span></span></code></pre></div>
+</div>
+<div id="one-row-per-person-per-day" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> One row per person per
+day</h1>
+<p><strong>No duplicate <code>id</code>-<code>date</code>
+pairs.</strong> Where a participant submitted two diary entries on one
+day, resolve them to a single row before scaling. Two rows for one date
+means that day is counted twice in every downstream model.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>dups <span class="ot">&lt;-</span> cycledata <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="fu">count</span>(id, daterated) <span class="sc">%&gt;%</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="fu">filter</span>(n <span class="sc">&gt;</span> <span class="dv">1</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">nrow</span>(dups)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
+<p><strong>Gaps need no filling.</strong> <code>pacts_scaling()</code>
+fills the calendar internally so that cycle position is defined for
+every date inside a cycle. It therefore returns more rows than it was
+given, and the added rows carry a date and a cycle-time value but no
+outcome. <code>cycledata</code> goes in with 619 rows and comes out with
+744, so 125 rows (17% of the output) have no <code>symptom</code> value.
+Count coverage over rows where the outcome is observed, not over all
+rows.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>scaled <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(cycledata, <span class="at">id =</span> id, <span class="at">date =</span> daterated,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>                        <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">c</span>(<span class="at">all_rows             =</span> <span class="fu">nrow</span>(scaled),</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>  <span class="at">rows_with_an_outcome =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(scaled<span class="sc">$</span>symptom)))</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;             all_rows rows_with_an_outcome </span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;                  744                  619</span></span></code></pre></div>
+<p>Any per-person day count or sparsity threshold should use the second
+number.</p>
+<p>The <code>lower_cyclength_bound</code> /
+<code>upper_cyclength_bound</code> arguments default to 21 and 35 days
+and gate <strong>ovulation imputation</strong> only. A cycle with a
+confirmed ovulation is scaled whatever its length, subject to its phase
+lengths instead. Nagpal et al. (2025) §2.1.1 describes the bounds as
+deciding which cycles are scaled at all; the package applies the
+carve-out named in that section’s next sentence, and does so by default
+rather than on request. <code>summary_ovulation()</code> reports how
+many cycles fall outside 21-35 days. To exclude them, filter on
+<code>mcyclength_complete</code> after scaling.</p>
+</div>
+<div id="menses-onset" class="section level1" number="3">
+<h1><span class="header-section-number">3</span> Menses onset</h1>
+<p><code>menses == 1</code> marks the first day of a period; every later
+bleeding day is <code>0</code>. Coding all bleeding days as
+<code>1</code> makes the function read a four-day period as four cycle
+onsets, and nothing errors.</p>
+<p>Exclude periovulatory spotting, which is not a menses onset and will
+start a phantom cycle. Reclassify post-midnight entries to the previous
+day before scaling, so the diary and any sleep or wearable data agree on
+which day is which.</p>
+</div>
+<div id="ovulation" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> Ovulation</h1>
+<p><code>ovtoday</code> marks the estimated day of ovulation. Ovulation
+biomarkers are preferred, and the coding convention differs by
+method.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Code <code>ovtoday = 1</code> on</th>
+<th>Report</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Urinary LH test</td>
+<td>The day after the first positive test (LH+1)</td>
+<td>Brand and threshold, e.g. 40 mIU/ml</td>
+</tr>
+<tr class="even">
+<td>Basal body temperature</td>
+<td>The day after the temperature nadir</td>
+<td>How temperature was measured</td>
+</tr>
+<tr class="odd">
+<td>Daily hormone assay</td>
+<td>See Nagpal et al. (2025)</td>
+<td>Assay and analyte</td>
+</tr>
+<tr class="even">
+<td>None available</td>
+<td>Pass <code>ovtoday = NULL</code></td>
+<td>The imputation rate (Section 7)</td>
+</tr>
+</tbody>
+</table>
+<p>With only period-tracker dates, pass <code>ovtoday = NULL</code>. The
+column is created for you as all-<code>NA</code>,
+<code>pacts_scaling()</code> places ovulation 15 days before each next
+menses onset, records it in <code>ovtoday_impute</code>, and covers
+those cycles in the <code>*_impute</code> cycle-time columns. A message
+reports that this happened. Supplying your own column of all
+<code>0</code>s or <code>NA</code>s does the same thing.</p>
+<p>Omitting the argument altogether is an error rather than a silent
+fallback, so that forgetting it when you <em>do</em> have ovulation data
+cannot quietly produce an all-imputed analysis. Against 33
+hormone-confirmed cycles the imputed estimate was off by a mean absolute
+0.97 days (Section 7.2).</p>
+</div>
+<div id="from-a-period-tracker-export-to-the-pacts-table" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> From a period-tracker
+export to the PACTS table</h1>
+<p>The common starting point is one table of period start dates and a
+separate table of daily measurements.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>period_log <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">id           =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">period_start =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">&quot;2024-01-03&quot;</span>, <span class="st">&quot;2024-01-31&quot;</span>, <span class="st">&quot;2024-02-27&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>                           <span class="st">&quot;2024-01-08&quot;</span>, <span class="st">&quot;2024-02-10&quot;</span>, <span class="st">&quot;2024-03-09&quot;</span>))</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>wearable <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  <span class="at">id   =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">each =</span> <span class="dv">75</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">date =</span> <span class="fu">c</span>(<span class="fu">seq</span>(<span class="fu">as.Date</span>(<span class="st">&quot;2024-01-01&quot;</span>), <span class="at">by =</span> <span class="st">&quot;day&quot;</span>, <span class="at">length.out =</span> <span class="dv">75</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>           <span class="fu">seq</span>(<span class="fu">as.Date</span>(<span class="st">&quot;2024-01-05&quot;</span>), <span class="at">by =</span> <span class="st">&quot;day&quot;</span>, <span class="at">length.out =</span> <span class="dv">75</span>)),</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="at">resting_hr =</span> <span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">75</span>, <span class="dv">58</span>, <span class="dv">2</span>), <span class="fu">rnorm</span>(<span class="dv">75</span>, <span class="dv">62</span>, <span class="dv">2</span>)), <span class="dv">1</span>)</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>)</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="fu">head</span>(period_log, <span class="dv">3</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt;   id period_start</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 1  1   2024-01-03</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; 2  1   2024-01-31</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 3  1   2024-02-27</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="fu">head</span>(wearable, <span class="dv">3</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt;   id       date resting_hr</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; 1  1 2024-01-01       56.7</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; 2  1 2024-01-02       58.4</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; 3  1 2024-01-03       56.3</span></span></code></pre></div>
+<p>A left join turns the period log into a daily flag.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>daily <span class="ot">&lt;-</span> wearable <span class="sc">%&gt;%</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">mutate</span>(period_log, <span class="at">menses =</span> <span class="dv">1</span><span class="dt">L</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>            <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;date&quot;</span> <span class="ot">=</span> <span class="st">&quot;period_start&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">menses  =</span> <span class="fu">coalesce</span>(menses, <span class="dv">0</span><span class="dt">L</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>    <span class="at">ovtoday =</span> <span class="dv">0</span><span class="dt">L</span>          <span class="co"># no ovulation biomarker in this example</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  )</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>daily <span class="sc">%&gt;%</span> <span class="fu">filter</span>(menses <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">3</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt;   id       date resting_hr menses ovtoday</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 1  1 2024-01-03       56.3      1       0</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; 2  1 2024-01-31       60.7      1       0</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; 3  1 2024-02-27       55.9      1       0</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>daily_scaled <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(daily, <span class="at">id =</span> id, <span class="at">date =</span> date,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>                              <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>daily_scaled <span class="sc">%&gt;%</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="fu">select</span>(id, date, resting_hr, cyclic_time_impute, ovtoday_impute) <span class="sc">%&gt;%</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(cyclic_time_impute)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 5</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt;      id date       resting_hr cyclic_time_impute ovtoday_impute</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt; &lt;date&gt;          &lt;dbl&gt;              &lt;dbl&gt;          &lt;int&gt;</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; 1     1 2024-01-03       56.3             0                   0</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; 2     1 2024-01-04       61.2             0.0769              0</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; 3     1 2024-01-05       58.7             0.154               0</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; 4     1 2024-01-06       56.4             0.231               0</span></span></code></pre></div>
+<div id="common-device-exports" class="section level2" number="5.1">
+<h2><span class="header-section-number">5.1</span> Common device
+exports</h2>
+<p>Reshape each source into <code>id</code>, <code>date</code>, value
+form before running the join above.</p>
+<ul>
+<li><strong>Oura.</strong> Daily sleep and readiness endpoints already
+give one row per day. Use the sleep <code>day</code> field rather than
+the timestamp, so nights are attributed to the day the person woke.</li>
+<li><strong>Apple Health.</strong> Exports are per-sample. Aggregate to
+a daily value first, choosing explicitly between a daily mean, a nightly
+minimum, or a single reading. Apple Health also records
+<code>MenstrualFlow</code>, which can supply <code>menses</code> if
+reduced to the first day of each run of flow days.</li>
+<li><strong>Fitbit.</strong> Daily summaries arrive as one row per day
+per metric, in separate files. Join them on date before joining to the
+period log.</li>
+<li><strong>Period-tracker apps.</strong> Most export one row per
+bleeding day rather than one per period. Reduce to onsets first by
+keeping a day only when the previous calendar day was not also a
+bleeding day.</li>
+</ul>
+</div>
+</div>
+<div id="checks-before-scaling" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Checks before
+scaling</h1>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>checks <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">date_is_Date        =</span> <span class="fu">inherits</span>(daily<span class="sc">$</span>date, <span class="st">&quot;Date&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">no_duplicate_rows   =</span> <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(daily[<span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;date&quot;</span>)])),</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">menses_is_binary    =</span> <span class="fu">all</span>(daily<span class="sc">$</span>menses <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>)),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">has_ovtoday_column  =</span> <span class="st">&quot;ovtoday&quot;</span> <span class="sc">%in%</span> <span class="fu">names</span>(daily),</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>  <span class="at">every_id_has_onset  =</span> <span class="fu">all</span>(<span class="fu">tapply</span>(daily<span class="sc">$</span>menses, daily<span class="sc">$</span>id, sum) <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>checks</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;       date_is_Date  no_duplicate_rows   menses_is_binary has_ovtoday_column </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;               TRUE               TRUE               TRUE               TRUE </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; every_id_has_onset </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;               TRUE</span></span></code></pre></div>
+<p>A <code>FALSE</code> on the last check usually means a person’s
+period dates failed to join, most often because the identifier is a
+factor in one table and a character in the other.</p>
+<p>After scaling, <code>cycledata_check()</code> reports how much usable
+outcome data each person has in each phase, which feeds any inclusion
+rule.</p>
+<p>It imposes no threshold. How much coverage a person needs before
+their scaled data support an estimate is an open question, along with
+power, cyclical clustering, and the reliability of per-person smooths.
+See “Outstanding Questions” in
+<code>vignette(&quot;menstrualcycleR-overview&quot;)</code>.</p>
+</div>
+<div id="choosing-a-cycle-time-variable" class="section level1" number="7">
+<h1><span class="header-section-number">7</span> Choosing a cycle-time
+variable</h1>
+<p><code>pacts_scaling()</code> returns four cycle-time variables,
+crossing the anchor with whether imputed ovulation is included.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Confirmed ovulation only</th>
+<th>Imputed ovulation included</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Centered on menses onset</strong></td>
+<td><code>cyclic_time</code></td>
+<td><code>cyclic_time_impute</code></td>
+</tr>
+<tr class="even">
+<td><strong>Centered on ovulation</strong></td>
+<td><code>cyclic_time_ov</code></td>
+<td><code>cyclic_time_imp_ov</code></td>
+</tr>
+</tbody>
+</table>
+<p>Switching anchor changes no row’s inclusion. Switching between
+confirmed-only and imputation-inclusive changed coverage from 358 rows
+to 735 in <code>cycledata</code>, and from 0 rows to 744 in a copy of it
+with <code>ovtoday</code> zeroed.</p>
+<div id="anchor" class="section level2" number="7.1">
+<h2><span class="header-section-number">7.1</span> Anchor</h2>
+<p>Center on the event the outcome is tied to. Perimenstrual outcomes
+such as dysmenorrhea belong on the menses-centered variables,
+periovulatory outcomes such as reward sensitivity on the
+ovulation-centered ones. Nagpal et al. (2025) recommend fitting both in
+separate models where the expected timing is unclear.</p>
+<p>Each variable places one anchor at zero and the other at the
+endpoints, <code>-1</code> and <code>+1</code>. On
+<code>cyclic_time</code>, menses onset is at zero and ovulation is at
+the wrap; on <code>cyclic_time_ov</code>, the reverse. A feature sitting
+at the wrap is split across the two ends of the plotted axis, and any
+summary of where it falls has to be circular rather than linear, since
+an arithmetic mean of positions straddling <code>-1</code> and
+<code>+1</code> is meaningless. Nagpal et al. (2025) additionally flag,
+as an open limitation rather than a settled result, that centering on a
+hormonal transition may reduce sensitivity to change at the endpoints,
+and suggest alternative centering such as the mid-follicular phase as
+future work.</p>
+<p>Fit both models when the outcome has features at both anchors, such
+as a perimenstrual rise and a periovulatory dip, and read each feature
+from the fit that centers it.</p>
+<p><code>cyclic_time</code> and <code>cyclic_time_ov</code> cover the
+same rows as each other, and so do <code>cyclic_time_impute</code> and
+<code>cyclic_time_imp_ov</code>. This held on <code>cycledata</code> and
+on a copy chopped to create a left-censored opening tail and an open
+trailing cycle.</p>
+<p>Having no ovulation biomarker does not change which anchor to pick,
+but it does put a measured event at zero in one case and an estimated
+one at zero in the other. The imputed ovulation day is off by a mean
+absolute 0.97 days (Section 7.2). Spread over a follicular phase
+averaging 14.8 days, that is 0.066 of the 0-to-1 follicular span, so a
+feature narrower than about 0.07 on the axis cannot be located reliably
+in an ovulation-centered fit. State in the caption that zero is an
+estimated day.</p>
+</div>
+<div id="confirmed-or-imputed-ovulation" class="section level2" number="7.2">
+<h2><span class="header-section-number">7.2</span> Confirmed or imputed
+ovulation</h2>
+<p>In <code>cycledata</code>, 14 of 25 cycles have a confirmed
+ovulation. <code>cyclic_time</code> scales 358 of 744 rows and
+<code>cyclic_time_impute</code> scales 735. Zeroing <code>ovtoday</code>
+throughout drops <code>cyclic_time</code> to 0 rows and raises
+<code>cyclic_time_impute</code> to 744, because every cycle then takes
+the imputed path.</p>
+<p>Run this on your own data before choosing.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;cyclic_time&quot;</span>, <span class="st">&quot;cyclic_time_impute&quot;</span>, <span class="st">&quot;cyclic_time_ov&quot;</span>, <span class="st">&quot;cyclic_time_imp_ov&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">sapply</span>(vars, <span class="cf">function</span>(v) <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(scaled[[v]])))</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;        cyclic_time cyclic_time_impute     cyclic_time_ov cyclic_time_imp_ov </span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;                358                735                358                735</span></span></code></pre></div>
+<p>Model <code>cyclic_time</code> or <code>cyclic_time_ov</code> when
+the confirmed-only coverage is enough for the analysis, and report the
+confirmation rate either way. When it is not, use the
+<code>*_impute</code> variables rather than dropping the unconfirmed
+cycles: the alternative to an imputed ovulation is a forward day count,
+which Nagpal et al. (2025) found had the highest within-person residual
+variance of the five time variables they compared.</p>
+<p>Against 33 hormone-confirmed cycles, the day −15 backward count
+differed from the hormone-confirmed day of ovulation by a mean absolute
+0.97 days (SD 0.88), with a mean signed difference of 0.30 days (SD
+1.29). The error grew with cycle length in the same sample (<em>r</em> =
+0.395, <em>p</em> = .023), so the estimate is least accurate in the
+longest cycles. PACTS has not been validated in samples with highly
+variable cycle lengths, frequent anovulation, or conditions that alter
+hormone dynamics.</p>
+</div>
+<div id="sensitivity-to-imputed-ovulation" class="section level2" number="7.3">
+<h2><span class="header-section-number">7.3</span> Sensitivity to
+imputed ovulation</h2>
+<p>No confirmation rate has been established below which
+ovulation-anchored questions become unanswerable. The published guidance
+is to acknowledge the imprecision and report the proportion of cycles in
+which ovulation was estimated rather than measured.</p>
+<p>Fit the model twice whenever any cycle in the analysis used an
+imputed ovulation: once on confirmed cycles only, once on the full set.
+Nagpal et al. (2025) report that their confirmed-only analyses agreed
+with the combined dataset, which is what justified pooling those 44
+cycles. That agreement is a property of a particular sample, not of the
+method.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># The confirmed-only subset is the rows cyclic_time covers.</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">rows_confirmed_only =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(scaled<span class="sc">$</span>cyclic_time)),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">rows_incl_imputed   =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(scaled<span class="sc">$</span>cyclic_time_impute)))</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; rows_confirmed_only   rows_incl_imputed </span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;                 358                 735</span></span></code></pre></div>
+<p>Report both fits in the methods, including when they agree.</p>
+</div>
+<div id="extended-phase-rows" class="section level2" number="7.4">
+<h2><span class="header-section-number">7.4</span> Extended-phase
+rows</h2>
+<p>This filter is package behavior rather than published method. When a
+cycle’s luteal or follicular phase falls outside the plausible bounds,
+the <code>*_impute</code> variables still cover it, using phase
+fractions computed without the upper phase-length cap. Those rows carry
+a flag.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>strict <span class="ot">&lt;-</span> <span class="fu">subset</span>(scaled, cyclic_time_impute_extended_phase <span class="sc">==</span> <span class="dv">0</span>)</span></code></pre></div>
+<p>In <code>cycledata</code> this flag is set on 5.4% of scaled rows.
+The fallback only adds coverage and has no argument that disables it, so
+filter after scaling if you do not want those rows.</p>
+</div>
+</div>
+<div id="when-your-data-is-awkward" class="section level1" number="8">
+<h1><span class="header-section-number">8</span> When your data is
+awkward</h1>
+<p>Everything above assumes a diary that behaves: a first period onset
+before the first rating, a closing onset after the last one, every cycle
+of a plausible length. Real diaries break all three, and
+<code>pacts_scaling()</code> has a setting for most of the ways they
+break. The package ships a second practice dataset for exactly this, in
+which every person is one awkward case, named in a <code>case</code>
+column.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>cases <span class="ot">&lt;-</span> <span class="fu">unique</span>(cycledata_special[, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;case&quot;</span>)])</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%2d  %s&quot;</span>, cases<span class="sc">$</span>id, cases<span class="sc">$</span>case))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt;  1  ordinary: three complete cycles, ovulation confirmed</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;  2  8 rated days before the first recorded menses onset</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt;  3  30 rated days before the first onset: how many scale is a setting, not a cap</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;  4  confirmed ovulation among the leading days: scales with no setting</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;  5  confirmed ovulation at the end, no closing menses onset</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt;  6  an 18-day cycle, ovulation not confirmed: under lower_cyclength_bound</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt;  7  a 42-day cycle, ovulation not confirmed: over upper_cyclength_bound</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt;  8  confirmed ovulation 22 days before the next onset: past luteal_phase_max_days</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt;  9  confirmed ovulation 26 days after the onset: past follicular_phase_max_days</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; 10  confirmed ovulation 5 days before the next onset: under luteal_phase_min_days</span></span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; 11  an 11-day hole in the diary: rows come back with no rating</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co">#&gt; 12  ovulation confirmed on no day: imputed columns only</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a><span class="co">#&gt; 13  no menses onset and no confirmed ovulation: nothing can scale</span></span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a><span class="co">#&gt; 14  confirmed ovulation but no onset ever: one day scales, or a whole luteal phase</span></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co">#&gt; 15  both opt-in rules at once, at opposite ends of one diary</span></span></code></pre></div>
+<p>Run your own settings against it before switching them on for your
+data. The point is not that these people are unusual – in the CLEAR
+lab’s merged research data, 57% of participants have rated days before
+their first recorded period – but that in <code>cycledata</code> none of
+them occur, so nothing there shows a setting working or failing.</p>
+<div id="a-setting-recovers-rows-and-data-at-different-rates" class="section level2" number="8.1">
+<h2><span class="header-section-number">8.1</span> A setting recovers
+rows and data at different rates</h2>
+<p>An imputed anchor can fall earlier than a participant’s first rating,
+and the package then fills the calendar up to it. Those extra rows are
+output rows with no outcome on them, so “days recovered” and “data
+recovered” are two numbers, and the smaller one is the one to
+report.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>off <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(cycledata_special, <span class="at">id =</span> id, <span class="at">date =</span> daterated,</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>                     <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday)</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>on <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(cycledata_special, <span class="at">id =</span> id, <span class="at">date =</span> daterated,</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>                    <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>                    <span class="at">impute_leading_ovulation =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>covered <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="sc">!</span><span class="fu">is.na</span>(x<span class="sc">$</span>cyclic_time_impute)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">days_gained     =</span> <span class="fu">sum</span>(<span class="fu">covered</span>(on)) <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">covered</span>(off)),</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>  <span class="at">with_a_rating   =</span> <span class="fu">sum</span>(<span class="fu">covered</span>(on) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(on<span class="sc">$</span>symptom)) <span class="sc">-</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>                    <span class="fu">sum</span>(<span class="fu">covered</span>(off) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(off<span class="sc">$</span>symptom)),</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>  <span class="at">rows_fabricated =</span> <span class="fu">nrow</span>(on) <span class="sc">-</span> <span class="fu">nrow</span>(off))</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt;     days_gained   with_a_rating rows_fabricated </span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt;              45              31              12</span></span></code></pre></div>
+<p>The same holds for <code>impute_next_menses</code>, which closes a
+cycle forward from a confirmed ovulation that never got a closing
+period.</p>
+</div>
+<div id="leading_ovulation_luteal_days-is-a-placement-not-a-cap" class="section level2" number="8.2">
+<h2><span class="header-section-number">8.2</span>
+<code>leading_ovulation_luteal_days</code> is a placement, not a
+cap</h2>
+<p>The 15 is where the ovulation is put by default. It is not a ceiling
+on how far back the rule reaches, and nothing else bounds it either: the
+cycle-length bounds cannot, because a tail with no opening onset has no
+cycle length to test, and the phase-length caps are not consulted on
+this path at all.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">25</span>, <span class="dv">40</span>), <span class="cf">function</span>(k) {</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(cycledata_special, <span class="at">id =</span> id, <span class="at">date =</span> daterated,</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>                     <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>                     <span class="at">impute_leading_ovulation =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>                     <span class="at">leading_ovulation_luteal_days =</span> k)</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">covered</span>(x)) <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">covered</span>(off))</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>})</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; [1]  15  45  75 120</span></span></code></pre></div>
+<p>Every extra day you ask for is scaled, in a straight line, with no
+gate anywhere. Treat a value above the default as a methods decision to
+write down, not a coverage dial to turn up.</p>
+</div>
+<div id="some-people-cannot-be-recovered-and-it-is-worth-knowing-which" class="section level2" number="8.3">
+<h2><span class="header-section-number">8.3</span> Some people cannot be
+recovered, and it is worth knowing which</h2>
+<p>Turn on both opt-in rules, widen the cycle-length bounds to the CLEAR
+lab’s <code>[20, 43]</code>, and drop the luteal floor, and one person
+in fifteen still has no cycle time at all.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>most <span class="ot">&lt;-</span> <span class="fu">pacts_scaling</span>(cycledata_special, <span class="at">id =</span> id, <span class="at">date =</span> daterated,</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>                      <span class="at">menses =</span> menses, <span class="at">ovtoday =</span> ovtoday,</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>                      <span class="at">impute_leading_ovulation =</span> <span class="cn">TRUE</span>, <span class="at">impute_next_menses =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>                      <span class="at">lower_cyclength_bound =</span> <span class="dv">20</span>, <span class="at">upper_cyclength_bound =</span> <span class="dv">43</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>                      <span class="at">luteal_phase_min_days =</span> <span class="dv">4</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">unique</span>(most<span class="sc">$</span>case[<span class="sc">!</span><span class="fu">is.na</span>(most<span class="sc">$</span>id) <span class="sc">&amp;</span> <span class="fu">is.na</span>(most<span class="sc">$</span>cyclic_time_impute) <span class="sc">&amp;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>                   <span class="sc">!</span>most<span class="sc">$</span>id <span class="sc">%in%</span> most<span class="sc">$</span>id[<span class="fu">covered</span>(most)]])</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;no menses onset and no confirmed ovulation: nothing can scale&quot;</span></span></code></pre></div>
+<p>That person has no menses onset and no confirmed ovulation, so there
+is nothing to anchor to and no setting can invent one. Empty cycle-time
+columns for a participant like this are the correct answer, not a bug –
+and <code>?cycledata_special</code> lists which of the other fourteen
+are recoverable, by which setting, and at what cost.</p>
+</div>
+<div id="the-case-column-disappears-on-fabricated-rows-deliberately" class="section level2" number="8.4">
+<h2><span class="header-section-number">8.4</span> The <code>case</code>
+column disappears on fabricated rows, deliberately</h2>
+<p><code>case</code> is a per-person label, so it reads <code>NA</code>
+on exactly the rows the package added – calendar-filled gaps and imputed
+anchors. That makes it the cheapest possible check of which rows in your
+own output nobody rated. Carry it across those rows when you want it for
+grouping.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>most <span class="sc">|&gt;</span> <span class="fu">group_by</span>(id) <span class="sc">|&gt;</span> <span class="fu">fill</span>(case, <span class="at">.direction =</span> <span class="st">&quot;downup&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">ungroup</span>()</span></code></pre></div>
+</div>
+</div>
+<div id="what-to-report" class="section level1" number="9">
+<h1><span class="header-section-number">9</span> What to report</h1>
+<p><strong>How ovulation was determined.</strong>
+<code>summary_ovulation()</code> splits cycles into biomarker-confirmed
+and imputed.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">summary_ovulation</span>(scaled)<span class="sc">$</span>ovstatus_total</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a><span class="co">#&gt;          Total Confirmed Ovulation</span></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; N cycles                        14</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt;          Total Estimated Ovulation via 15day Backward Count</span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt; N cycles                                                 11</span></span></code></pre></div>
+<p><strong>What share of coverage came from the phase-length
+fallback.</strong></p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">mean</span>(scaled<span class="sc">$</span>cyclic_time_impute_extended_phase <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="co">#&gt; [1] 0.05376344</span></span></code></pre></div>
+</div>
+<div id="references" class="section level1" number="10">
+<h1><span class="header-section-number">10</span> References</h1>
+<p>Nagpal, A., Schmalenberger, K. M., Barone, J. C., Mulligan, E.,
+Stumper, A., Knol, L., Failenschmid, J., Kiesner, J., Peters, J. R.,
+&amp; Eisenlohr-Moul, T. A. (2025). Studying the menstrual cycle as a
+continuous variable: Implementing Phase-Aligned Cycle Time Scaling
+(PACTS) with the <code>menstrualcycleR</code> package.
+<em>Psychoneuroendocrinology</em>, 107584. <a href="https://doi.org/10.1016/j.psyneuen.2025.107584" class="uri">https://doi.org/10.1016/j.psyneuen.2025.107584</a></p>
+<p>Schmalenberger, K. M., et al. (2021). How to study the menstrual
+cycle: Practical tools and recommendations.
+<em>Psychoneuroendocrinology, 123</em>, 104895. <a href="https://doi.org/10.1016/j.psyneuen.2020.104895" class="uri">https://doi.org/10.1016/j.psyneuen.2020.104895</a></p>
+<hr />
+<p><em>This vignette was drafted with Claude Code and reviewed by the
+package authors, who are responsible for its content. See the README for
+the package’s full statement on AI tool use.</em></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
