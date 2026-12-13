@@ -5,13 +5,10 @@ knitr::opts_chunk$set(
   cache = FALSE
 )
 
-## ----remotes, eval = FALSE----------------------------------------------------
-# install.packages("remotes")
-
-## ----loading-remotes, warning = FALSE, eval = FALSE---------------------------
-# library(remotes)
-
 ## ----menstrualcycleR-package, eval = FALSE------------------------------------
+# install.packages("menstrualcycleR")
+
+## ----menstrualcycleR-dev, eval = FALSE----------------------------------------
 # remotes::install_github("eisenlohrmoullab/menstrualcycleR")
 
 ## ----loading menstrualcycleR-package------------------------------------------

@@ -1,7 +1,7 @@
 Package: menstrualcycleR
 Title: Phase-Aligned Cycle Time Scaling (PACTS) and Menstrual Cycle
         Analysis
-Version: 1.1.1
+Version: 1.1.2
 Authors@R: 
     c(person(given = "Anisha", family = "Nagpal", email ="anagpa7@uic.edu", role = "aut",
            comment = c(ORCID = "0000-0001-7111-9322")),
@@ -28,10 +28,10 @@ Config/testthat/edition: 3
 VignetteBuilder: knitr
 LazyData: true
 Config/roxygen2/version: 8.1.0
-Packaged: 2026-10-24 22:50:31 UTC; toryeisenlohr-moul
+Packaged: 2026-12-13 01:12:38 UTC; toryeisenlohr-moul
 Author: Anisha Nagpal [aut] (ORCID: <https://orcid.org/0000-0001-7111-9322>),
   Tory Eisenlohr-Moul [aut, cre] (ORCID:
     <https://orcid.org/0000-0002-9231-3105>)
 Maintainer: Tory Eisenlohr-Moul <temo@uchicago.edu>
 Repository: CRAN
-Date/Publication: 2026-11-08 17:30:02 UTC
+Date/Publication: 2026-12-13 08:40:02 UTC
